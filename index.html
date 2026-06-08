@@ -1,0 +1,561 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .app { max-width: 420px; margin: 0 auto; padding: 1rem 1rem 0; font-family: var(--font-sans); }
+  .nav { display: flex; justify-content: space-around; border-top: 0.5px solid var(--color-border-tertiary); padding: 0.75rem 0 0.25rem; margin-top: 1.25rem; }
+  .nav-btn { background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--color-text-secondary); padding: 4px 6px; border-radius: var(--border-radius-md); transition: color 0.2s; }
+  .nav-btn i { font-size: 19px; }
+  .nav-btn.active { color: #7F77DD; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; background: #EEEDFE; color: #3C3489; display: inline-block; margin-bottom: 0.75rem; }
+  .section-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  .section-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.25rem; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+  .streak-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .streak-box { text-align: center; background: #EEEDFE; border-radius: var(--border-radius-lg); padding: 0.6rem 1rem; }
+  .streak-num { font-size: 22px; font-weight: 500; color: #534AB7; }
+  .streak-label { font-size: 11px; color: #7F77DD; }
+  .dot { width: 28px; height: 28px; border-radius: 50%; border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--color-text-secondary); background: var(--color-background-secondary); }
+  .dot.done { background: #7F77DD; color: #fff; border-color: #534AB7; }
+  .dot.today { border: 2px solid #7F77DD; color: #534AB7; font-weight: 500; }
+  .ritual-item { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); cursor: pointer; }
+  .ritual-item:last-child { border-bottom: none; }
+  .ritual-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+  .ritual-check.checked { background: #7F77DD; border-color: #534AB7; }
+  .ritual-check.checked i { color: #fff; font-size: 12px; }
+  .ritual-text { flex: 1; font-size: 14px; color: var(--color-text-primary); }
+  .ritual-text small { display: block; font-size: 11px; color: var(--color-text-secondary); }
+  .btn-primary { background: #7F77DD; color: #fff; border: none; border-radius: var(--border-radius-md); padding: 0.6rem 1.25rem; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--font-sans); transition: opacity 0.2s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-outline { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 0.6rem 1.25rem; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; font-family: var(--font-sans); }
+  .vibe-row { display: flex; gap: 8px; }
+  .vibe-btn { flex: 1; padding: 0.5rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); cursor: pointer; font-size: 18px; transition: all 0.15s; text-align: center; }
+  .vibe-btn.selected { border-color: #7F77DD; background: #EEEDFE; }
+  .complete-banner { background: #E1F5EE; border-radius: var(--border-radius-lg); padding: 0.75rem 1rem; display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+  .affirmation-card { background: #EEEDFE; border-radius: var(--border-radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1rem; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+  .affirmation-text { font-size: 15px; font-weight: 500; color: #3C3489; line-height: 1.6; }
+  .affirmation-sub { font-size: 12px; color: #534AB7; }
+  .aff-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-border-secondary); transition: background 0.2s; }
+  .aff-dot.active { background: #7F77DD; }
+  .journal-input { width: 100%; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 0.6rem 0.75rem; font-size: 14px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); resize: none; outline: none; min-height: 60px; }
+  .journal-input:focus { border-color: #7F77DD; }
+  .gratitude-prompt { font-size: 13px; color: #534AB7; margin-bottom: 0.4rem; font-weight: 500; }
+  .entry-item { padding: 0.5rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; color: var(--color-text-secondary); }
+  .entry-item:last-child { border-bottom: none; }
+  .entry-date { font-size: 11px; color: var(--color-text-tertiary); }
+  .session-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .session-pill { flex: 1; padding: 0.5rem 0.25rem; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); text-align: center; font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-secondary); cursor: pointer; transition: all 0.15s; }
+  .session-pill.active { background: #7F77DD; color: #fff; border-color: #534AB7; }
+  .session-pill .big { display: block; font-size: 20px; font-weight: 500; }
+  .wish-textarea { width: 100%; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 0.6rem 0.75rem; font-size: 14px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); resize: none; outline: none; }
+  .wish-textarea:focus { border-color: #7F77DD; }
+  .rep-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .rep-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+  .rep-dot { width: 18px; height: 18px; border-radius: 50%; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); transition: all 0.2s; }
+  .rep-dot.filled { background: #7F77DD; border-color: #534AB7; }
+  .progress-bar-wrap { height: 6px; background: var(--color-background-secondary); border-radius: 3px; margin-bottom: 1rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #7F77DD; border-radius: 3px; transition: width 0.3s; }
+  .session-complete { background: #E1F5EE; border-radius: var(--border-radius-lg); padding: 0.75rem; text-align: center; font-size: 13px; color: #085041; font-weight: 500; margin-bottom: 0.75rem; }
+  .timer-circle-wrap { display: flex; justify-content: center; margin: 1rem 0; }
+  .timer-circle { position: relative; width: 160px; height: 160px; }
+  .timer-svg { width: 160px; height: 160px; transform: rotate(-90deg); }
+  .timer-track { fill: none; stroke: #EEEDFE; stroke-width: 8; }
+  .timer-prog { fill: none; stroke: #7F77DD; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .timer-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .timer-num { font-size: 32px; font-weight: 500; color: #3C3489; }
+  .timer-phase { font-size: 11px; color: #7F77DD; margin-top: 2px; }
+  .duration-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .dur-btn { flex: 1; padding: 0.4rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); font-size: 13px; color: var(--color-text-secondary); cursor: pointer; text-align: center; transition: all 0.15s; }
+  .dur-btn.active { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; font-weight: 500; }
+  .meditate-controls { display: flex; gap: 8px; justify-content: center; }
+  .med-btn { width: 48px; height: 48px; border-radius: 50%; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--color-text-secondary); }
+  .med-btn.main { width: 60px; height: 60px; background: #7F77DD; border-color: #534AB7; color: #fff; font-size: 24px; }
+  .ambience-row { display: flex; gap: 8px; margin: 0.75rem 0; }
+  .amb-btn { flex: 1; padding: 0.4rem 0.25rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); font-size: 11px; color: var(--color-text-secondary); cursor: pointer; text-align: center; }
+  .amb-btn.active { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; }
+  .breath-guide { text-align: center; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 0.5rem; min-height: 20px; }
+
+  /* 願景板 */
+  .vision-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .vision-card {
+    border-radius: 14px; overflow: hidden; position: relative;
+    height: 120px; display: flex; align-items: flex-end;
+    border: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer; transition: transform 0.15s;
+  }
+  .vision-card:hover { transform: scale(1.02); }
+  .vision-card.add-card {
+    align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+    background: var(--color-background-secondary); border: 1.5px dashed var(--color-border-secondary);
+  }
+  .vision-card.add-card i { font-size: 28px; color: var(--color-text-tertiary); }
+  .vision-card.add-card span { font-size: 12px; color: var(--color-text-tertiary); }
+  .vision-emoji-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 52px; }
+  .vision-gradient { position: absolute; inset: 0; }
+  .vision-footer { position: relative; z-index: 2; padding: 6px 10px; width: 100%; }
+  .vision-title { font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  .vision-affirmation { font-size: 10px; color: rgba(255,255,255,0.85); text-shadow: 0 1px 3px rgba(0,0,0,0.3); margin-top: 1px; line-height: 1.3; }
+  .vision-delete { position: absolute; top: 6px; right: 6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.35); border: none; color: #fff; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+  .vision-card:hover .vision-delete { opacity: 1; }
+  .wish-box-main { background: linear-gradient(135deg,#EEEDFE,#E8F4FD); border-radius: var(--border-radius-lg); padding: 1rem; margin-bottom: 0.75rem; }
+  .wish-edit-main { width: 100%; border: none; background: transparent; font-size: 14px; font-weight: 500; color: #3C3489; font-family: var(--font-sans); resize: none; outline: none; min-height: 44px; line-height: 1.6; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+  .modal-panel { background: var(--color-background-primary); border-radius: 20px 20px 0 0; padding: 1.25rem; width: 100%; max-width: 420px; }
+  .modal-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
+  .emoji-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .emoji-opt { width: 40px; height: 40px; border-radius: 10px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .emoji-opt.selected { border-color: #7F77DD; background: #EEEDFE; }
+  .color-grid { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .color-opt { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+  .color-opt.selected { border-color: #3C3489; transform: scale(1.15); }
+  .modal-input { width: 100%; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 0.5rem 0.75rem; font-size: 14px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); outline: none; margin-bottom: 0.75rem; }
+  .modal-input:focus { border-color: #7F77DD; }
+  .modal-btns { display: flex; gap: 8px; }
+</style>
+
+<div class="app">
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="streak-row">
+      <div>
+        <div class="section-title" style="margin-bottom:2px">今天，你好 ✨</div>
+        <div style="font-size:13px;color:var(--color-text-secondary)">2026年6月8日，星期一</div>
+      </div>
+      <div class="streak-box">
+        <div class="streak-num" id="streak-count">7</div>
+        <div class="streak-label">連續天數 🔥</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:1.5rem;">
+      <div class="dot done">一</div><div class="dot done">二</div><div class="dot done">三</div>
+      <div class="dot done">四</div><div class="dot done">五</div><div class="dot done">六</div>
+      <div class="dot today">今</div>
+    </div>
+    <div id="complete-banner" class="complete-banner" style="display:none">
+      <i class="ti ti-circle-check" style="font-size:20px;color:#0F6E56" aria-hidden="true"></i>
+      <span style="font-size:13px;color:#085041;font-weight:500">今日練習完成！宇宙已收到你的心願 🌙</span>
+    </div>
+    <div class="tag">今日儀式</div>
+    <div class="card">
+      <div class="ritual-item" onclick="toggleRitual(0)">
+        <div class="ritual-check" id="rc0"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="ritual-text">感恩日記 <small>寫下今天感謝的3件事</small></div>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-tertiary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="ritual-item" onclick="toggleRitual(1)">
+        <div class="ritual-check" id="rc1"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="ritual-text">肯定語練習 <small>朗讀今日的正向宣言</small></div>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-tertiary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="ritual-item" onclick="toggleRitual(2)">
+        <div class="ritual-check" id="rc2"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="ritual-text">369法則 <small>完成今日三個書寫時段</small></div>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-tertiary);font-size:16px" aria-hidden="true"></i>
+      </div>
+      <div class="ritual-item" onclick="toggleRitual(3)">
+        <div class="ritual-check" id="rc3"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="ritual-text">冥想 <small>靜心感受願望已實現的感覺</small></div>
+        <i class="ti ti-chevron-right" style="color:var(--color-text-tertiary);font-size:16px" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="tag" style="background:#E1F5EE;color:#085041">今日振動頻率</div>
+    <div class="card">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:0.5rem">現在感覺如何？</div>
+      <div class="vibe-row">
+        <div class="vibe-btn" onclick="selectVibe(this)">😞</div>
+        <div class="vibe-btn" onclick="selectVibe(this)">😐</div>
+        <div class="vibe-btn" onclick="selectVibe(this)">🙂</div>
+        <div class="vibe-btn" onclick="selectVibe(this)">😊</div>
+        <div class="vibe-btn" onclick="selectVibe(this)">🌟</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISION BOARD -->
+  <div id="screen-vision" class="screen">
+    <div class="tag" style="background:#F3EEFB;color:#4A2580">願景板</div>
+    <div class="section-title">我的願望世界</div>
+    <div class="section-sub">每天看見它，讓宇宙知道你想要什麼</div>
+
+    <div style="margin-bottom:0.75rem;">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">✨ 核心宣言（用現在式書寫）</div>
+      <div class="wish-box-main">
+        <textarea class="wish-edit-main" id="wish-main" rows="2" placeholder="我現在已經擁有...">我現在已經擁有健康的身體、充實的生活，每天充滿喜悅與感恩。</textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">我的願望卡片</div>
+      <button class="btn-primary" style="font-size:12px;padding:0.35rem 0.9rem" onclick="openAddModal()">
+        <i class="ti ti-plus" aria-hidden="true"></i> 新增
+      </button>
+    </div>
+
+    <div class="vision-board" id="vision-board"></div>
+  </div>
+
+  <!-- 369 -->
+  <div id="screen-369" class="screen">
+    <div class="tag" style="background:#FAEEDA;color:#412402">369 法則</div>
+    <div class="section-title">書寫你的願望</div>
+    <div class="section-sub">早晨3次・下午6次・睡前9次，用現在式書寫</div>
+    <div class="session-row">
+      <div class="session-pill active" id="sp0" onclick="selectSession(0)"><span class="big">3</span>早晨</div>
+      <div class="session-pill" id="sp1" onclick="selectSession(1)"><span class="big">6</span>下午</div>
+      <div class="session-pill" id="sp2" onclick="selectSession(2)"><span class="big">9</span>睡前</div>
+    </div>
+    <div class="card" style="margin-bottom:0.75rem">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">你的核心願望</div>
+      <textarea class="wish-textarea" id="wish369" rows="2" placeholder="用現在式書寫...">我現在已經擁有健康的身體、充實的生活，每天充滿喜悅與感恩。</textarea>
+    </div>
+    <div class="card">
+      <div class="rep-row">
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)" id="session-label">早晨 × 3 次</div>
+        <div style="font-size:12px;color:#7F77DD;font-weight:500" id="rep-counter">0 / 3</div>
+      </div>
+      <div class="rep-dots" id="rep-dots"></div>
+      <div class="progress-bar-wrap" style="margin-top:0.75rem">
+        <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+      <div id="session-done-msg" class="session-complete" style="display:none">✨ 本時段完成！宇宙已接收</div>
+      <textarea class="wish-textarea" id="write-input" rows="3" placeholder="在這裡手動書寫你的願望..." style="margin-bottom:0.75rem"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" style="flex:1" onclick="recordRep()"><i class="ti ti-check" aria-hidden="true"></i> 完成一次書寫</button>
+        <button class="btn-outline" onclick="resetSession()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="card" style="background:var(--color-background-secondary);border:none">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.5rem;font-weight:500">今日進度</div>
+      <div style="display:flex;justify-content:space-between">
+        <div style="text-align:center"><div style="font-size:16px;font-weight:500;color:#534AB7" id="prog-s0">0/3</div><div style="font-size:11px;color:var(--color-text-tertiary)">早晨</div></div>
+        <div style="text-align:center"><div style="font-size:16px;font-weight:500;color:#534AB7" id="prog-s1">0/6</div><div style="font-size:11px;color:var(--color-text-tertiary)">下午</div></div>
+        <div style="text-align:center"><div style="font-size:16px;font-weight:500;color:#534AB7" id="prog-s2">0/9</div><div style="font-size:11px;color:var(--color-text-tertiary)">睡前</div></div>
+        <div style="text-align:center"><div style="font-size:16px;font-weight:500;color:#1D9E75" id="prog-total">0/18</div><div style="font-size:11px;color:var(--color-text-tertiary)">總計</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDITATE -->
+  <div id="screen-meditate" class="screen">
+    <div class="tag" style="background:#E1F5EE;color:#04342C">冥想計時器</div>
+    <div class="section-title">靜心顯化</div>
+    <div class="section-sub">閉上眼睛，感受願望已實現的喜悅</div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">冥想主題</div>
+      <div class="ambience-row">
+        <div class="amb-btn active" id="theme0" onclick="selectTheme(0)">🌙 顯化</div>
+        <div class="amb-btn" id="theme1" onclick="selectTheme(1)">💰 豐盛</div>
+        <div class="amb-btn" id="theme2" onclick="selectTheme(2)">❤️ 愛</div>
+        <div class="amb-btn" id="theme3" onclick="selectTheme(3)">✨ 感恩</div>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">時長</div>
+      <div class="duration-row">
+        <div class="dur-btn active" id="dur0" onclick="selectDur(0,3)">3 分</div>
+        <div class="dur-btn" id="dur1" onclick="selectDur(1,5)">5 分</div>
+        <div class="dur-btn" id="dur2" onclick="selectDur(2,10)">10 分</div>
+        <div class="dur-btn" id="dur3" onclick="selectDur(3,15)">15 分</div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="breath-guide" id="breath-guide">準備好了嗎？按下開始</div>
+      <div class="timer-circle-wrap">
+        <div class="timer-circle">
+          <svg class="timer-svg" viewBox="0 0 160 160">
+            <circle class="timer-track" cx="80" cy="80" r="68"/>
+            <circle class="timer-prog" id="timer-prog" cx="80" cy="80" r="68" stroke-dasharray="427" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-inner">
+            <div class="timer-num" id="timer-num">3:00</div>
+            <div class="timer-phase" id="timer-phase">吸氣 4秒</div>
+          </div>
+        </div>
+      </div>
+      <div class="meditate-controls">
+        <button class="med-btn" onclick="resetTimer()"><i class="ti ti-refresh" style="font-size:18px" aria-hidden="true"></i></button>
+        <button class="med-btn main" id="play-btn" onclick="toggleTimer()"><i class="ti ti-player-play" id="play-icon" aria-hidden="true"></i></button>
+        <button class="med-btn" onclick="skipPhase()"><i class="ti ti-player-skip-forward" style="font-size:18px" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="card" style="background:var(--color-background-secondary);border:none">
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.5rem;font-weight:500">引導詞</div>
+      <div style="font-size:13px;color:var(--color-text-primary);line-height:1.7" id="med-guide-text">閉上眼睛，深呼吸。想像你的願望已經實現——那個畫面、那個感覺、那份喜悅。你值得擁有所有美好的事物。</div>
+    </div>
+  </div>
+
+  <!-- AFFIRMATION -->
+  <div id="screen-affirmation" class="screen">
+    <div class="tag">肯定語</div>
+    <div class="section-title">今日宣言</div>
+    <div class="section-sub">大聲朗讀，讓身體也感受到</div>
+    <div class="affirmation-card">
+      <div class="affirmation-text" id="aff-text">"我值得擁有所有美好的事物，宇宙正在為我安排一切。"</div>
+      <div class="affirmation-sub" id="aff-sub">財富與豐盛</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:6px;margin-bottom:1rem" id="aff-nav"></div>
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem;">
+      <button class="btn-outline" style="flex:1" onclick="prevAff()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 上一句</button>
+      <button class="btn-primary" style="flex:1" onclick="nextAff()">下一句 <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:0.5rem">加入自己的宣言</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="new-aff" placeholder="輸入你的肯定語..." style="flex:1;padding:0.5rem 0.75rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);outline:none;">
+        <button class="btn-primary" onclick="addAffirmation()">加入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div id="screen-journal" class="screen">
+    <div class="tag">感恩日記</div>
+    <div class="section-title">今天感謝什麼？</div>
+    <div class="section-sub">感恩是最強大的顯化頻率</div>
+    <div class="card">
+      <div class="gratitude-prompt">🌸 今天感謝的第 1 件事</div>
+      <textarea class="journal-input" id="g1" placeholder="例如：今天天氣很好，讓我心情愉快..." rows="2"></textarea>
+      <div class="gratitude-prompt" style="margin-top:0.75rem">🌸 今天感謝的第 2 件事</div>
+      <textarea class="journal-input" id="g2" placeholder="例如：收到朋友的一條溫暖訊息..." rows="2"></textarea>
+      <div class="gratitude-prompt" style="margin-top:0.75rem">🌸 今天感謝的第 3 件事</div>
+      <textarea class="journal-input" id="g3" placeholder="例如：身體健康，能做喜歡的事..." rows="2"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:0.5rem">
+        <button class="btn-primary" onclick="saveGratitude()"><i class="ti ti-check" aria-hidden="true"></i> 儲存今日感恩</button>
+      </div>
+    </div>
+    <div id="past-entries"></div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" id="nav-home" onclick="showScreen('home')"><i class="ti ti-home" aria-hidden="true"></i>今日</button>
+    <button class="nav-btn" id="nav-vision" onclick="showScreen('vision')"><i class="ti ti-layout-grid" aria-hidden="true"></i>願景</button>
+    <button class="nav-btn" id="nav-369" onclick="showScreen('369')"><i class="ti ti-writing" aria-hidden="true"></i>369</button>
+    <button class="nav-btn" id="nav-meditate" onclick="showScreen('meditate')"><i class="ti ti-infinity" aria-hidden="true"></i>冥想</button>
+    <button class="nav-btn" id="nav-affirmation" onclick="showScreen('affirmation')"><i class="ti ti-star" aria-hidden="true"></i>宣言</button>
+    <button class="nav-btn" id="nav-journal" onclick="showScreen('journal')"><i class="ti ti-book" aria-hidden="true"></i>日記</button>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="add-modal" style="display:none" onclick="closeModalOutside(event)">
+  <div class="modal-panel">
+    <div class="modal-title">新增願望卡片</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">選擇圖示</div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">卡片顏色</div>
+    <div class="color-grid" id="color-grid"></div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">願望標題</div>
+    <input type="text" class="modal-input" id="modal-title-input" placeholder="例如：夢想住所、財務自由...">
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:0.4rem">簡短宣言</div>
+    <input type="text" class="modal-input" id="modal-aff-input" placeholder="例如：我已擁有理想的家...">
+    <div class="modal-btns">
+      <button class="btn-outline" style="flex:1" onclick="closeModal()">取消</button>
+      <button class="btn-primary" style="flex:1" onclick="saveCard()">加入願景板</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- GLOBALS ----
+const ritualDone = [false,false,false,false];
+let currentAff = 0;
+const affirmations = [
+  {text:'"我值得擁有所有美好的事物，宇宙正在為我安排一切。"',sub:'財富與豐盛'},
+  {text:'"我充滿愛、被愛包圍，美好的關係自然流向我。"',sub:'愛與關係'},
+  {text:'"我的身體健康有活力，每一天都充滿能量與喜悅。"',sub:'健康'},
+  {text:'"我的才能與努力創造出超乎想像的成果。"',sub:'事業成就'},
+  {text:'"我相信自己，我的夢想正在一步步成真。"',sub:'自信與成長'}
+];
+const entries = [];
+
+// ---- VISION BOARD ----
+const emojiOpts = ['🏠','💰','❤️','✈️','💪','🌿','🎨','📚','🧘','💎','🌈','🌟','🎯','🎵','🍀','🦋'];
+const colorOpts = [
+  {from:'#C9C4F7',to:'#A29BE8'},
+  {from:'#A8D8C8',to:'#6BB89A'},
+  {from:'#F7C4C4',to:'#E89B9B'},
+  {from:'#F7E0C4',to:'#E8C07A'},
+  {from:'#C4D8F7',to:'#7AACE8'},
+  {from:'#E4C4F7',to:'#C07AE8'},
+  {from:'#C4F7E4',to:'#7AE8B8'},
+  {from:'#F7C4E8',to:'#E87ACE'},
+];
+let selEmoji = '🏠';
+let selColorIdx = 0;
+
+const defaultCards = [
+  {emoji:'🏠', colorIdx:0, title:'夢想住所', affirmation:'我已擁有溫暖舒適的理想家園'},
+  {emoji:'💰', colorIdx:1, title:'財務自由', affirmation:'豐盛的財富自然流向我'},
+  {emoji:'❤️', colorIdx:2, title:'愛與關係', affirmation:'我被愛包圍，關係美好融洽'},
+];
+let visionCards = [...defaultCards];
+
+function renderVisionBoard() {
+  const board = document.getElementById('vision-board');
+  board.innerHTML = '';
+  visionCards.forEach((c, i) => {
+    const col = colorOpts[c.colorIdx];
+    const card = document.createElement('div');
+    card.className = 'vision-card';
+    card.style.background = `linear-gradient(145deg, ${col.from}, ${col.to})`;
+    card.innerHTML = `
+      <button class="vision-delete" onclick="deleteCard(${i})" title="刪除"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <div class="vision-emoji-bg">${c.emoji}</div>
+      <div class="vision-gradient" style="background:linear-gradient(to top,rgba(0,0,0,0.35) 0%,transparent 60%)"></div>
+      <div class="vision-footer">
+        <div class="vision-title">${c.title}</div>
+        <div class="vision-affirmation">${c.affirmation}</div>
+      </div>`;
+    board.appendChild(card);
+  });
+  // Add button
+  const add = document.createElement('div');
+  add.className = 'vision-card add-card';
+  add.onclick = openAddModal;
+  add.innerHTML = `<i class="ti ti-plus" aria-hidden="true"></i><span>新增願望</span>`;
+  board.appendChild(add);
+}
+
+function deleteCard(i) {
+  visionCards.splice(i,1);
+  renderVisionBoard();
+}
+
+function openAddModal() {
+  selEmoji = emojiOpts[0];
+  selColorIdx = 0;
+  document.getElementById('modal-title-input').value = '';
+  document.getElementById('modal-aff-input').value = '';
+  renderEmojiGrid();
+  renderColorGrid();
+  document.getElementById('add-modal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('add-modal').style.display = 'none'; }
+function closeModalOutside(e) { if(e.target===document.getElementById('add-modal')) closeModal(); }
+
+function renderEmojiGrid() {
+  const g = document.getElementById('emoji-grid');
+  g.innerHTML = emojiOpts.map(e =>
+    `<div class="emoji-opt${e===selEmoji?' selected':''}" onclick="pickEmoji('${e}')">${e}</div>`
+  ).join('');
+}
+function renderColorGrid() {
+  const g = document.getElementById('color-grid');
+  g.innerHTML = colorOpts.map((c,i) =>
+    `<div class="color-opt${i===selColorIdx?' selected':''}" style="background:linear-gradient(135deg,${c.from},${c.to})" onclick="pickColor(${i})"></div>`
+  ).join('');
+}
+function pickEmoji(e) { selEmoji=e; renderEmojiGrid(); }
+function pickColor(i) { selColorIdx=i; renderColorGrid(); }
+function saveCard() {
+  const title = document.getElementById('modal-title-input').value.trim() || '我的願望';
+  const aff = document.getElementById('modal-aff-input').value.trim() || '我已擁有這一切';
+  visionCards.push({emoji: selEmoji, colorIdx: selColorIdx, title, affirmation: aff});
+  renderVisionBoard();
+  closeModal();
+}
+
+// ---- SHARED ----
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+function toggleRitual(i) {
+  ritualDone[i]=!ritualDone[i];
+  const el=document.getElementById('rc'+i);
+  ritualDone[i]?el.classList.add('checked'):el.classList.remove('checked');
+  if(ritualDone.every(Boolean)){
+    document.getElementById('complete-banner').style.display='flex';
+    document.getElementById('streak-count').textContent='8';
+  } else { document.getElementById('complete-banner').style.display='none'; }
+}
+function selectVibe(el){document.querySelectorAll('.vibe-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');}
+
+// ---- 369 ----
+const sessionReps=[3,6,9], sessionProgress=[0,0,0];
+let currentSession=0;
+function selectSession(i){currentSession=i;[0,1,2].forEach(j=>document.getElementById('sp'+j).classList.toggle('active',j===i));render369();}
+function render369(){
+  const reps=sessionReps[currentSession],done=sessionProgress[currentSession];
+  const labels=['早晨','下午','睡前'];
+  document.getElementById('session-label').textContent=labels[currentSession]+' × '+reps+' 次';
+  document.getElementById('rep-counter').textContent=done+' / '+reps;
+  document.getElementById('rep-dots').innerHTML=Array.from({length:reps},(_,i)=>`<div class="rep-dot${i<done?' filled':''}"></div>`).join('');
+  document.getElementById('prog-fill').style.width=(reps>0?Math.round(done/reps*100):0)+'%';
+  document.getElementById('session-done-msg').style.display=done>=reps?'block':'none';
+  [0,1,2].forEach(i=>document.getElementById('prog-s'+i).textContent=sessionProgress[i]+'/'+sessionReps[i]);
+  document.getElementById('prog-total').textContent=sessionProgress.reduce((a,b)=>a+b,0)+'/18';
+}
+function recordRep(){
+  if(sessionProgress[currentSession]>=sessionReps[currentSession])return;
+  sessionProgress[currentSession]++;
+  document.getElementById('write-input').value='';
+  render369();
+  if(sessionProgress.reduce((a,b)=>a+b,0)>=18&&!ritualDone[2])toggleRitual(2);
+}
+function resetSession(){sessionProgress[currentSession]=0;render369();}
+
+// ---- MEDITATE ----
+let timerInterval=null,totalSecs=180,remainSecs=180,isRunning=false,breathPhase=0;
+const breathCycle=[{label:'吸氣 4秒',dur:4},{label:'屏息 7秒',dur:7},{label:'吐氣 8秒',dur:8}];
+let breathTimer=0,currentTheme=0;
+const themes=[
+  {guide:'閉上眼睛，深呼吸。想像你的願望已經實現——那個畫面、那個感覺、那份喜悅。你值得擁有所有美好的事物。'},
+  {guide:'感受豐盛流向你的每一個細胞。金錢、機會、禮物正從四面八方湧來。你是豐盛的磁鐵。'},
+  {guide:'感受心中充滿溫暖的愛。你被愛包圍，你散發愛，你吸引美好的關係自然靠近。'},
+  {guide:'把注意力放在所有已經擁有的美好。感恩每一口呼吸，每一份溫暖，每一個此刻。'}
+];
+function selectTheme(i){currentTheme=i;[0,1,2,3].forEach(j=>document.getElementById('theme'+j).classList.toggle('active',j===i));document.getElementById('med-guide-text').textContent=themes[i].guide;}
+function selectDur(i,m){[0,1,2,3].forEach(j=>document.getElementById('dur'+j).classList.toggle('active',j===i));if(!isRunning){totalSecs=m*60;remainSecs=totalSecs;updateTimerDisplay();}}
+function toggleTimer(){isRunning?pauseTimer():startTimer();}
+function startTimer(){isRunning=true;document.getElementById('play-icon').className='ti ti-player-pause';breathTimer=0;breathPhase=0;timerInterval=setInterval(tick,1000);}
+function pauseTimer(){isRunning=false;clearInterval(timerInterval);document.getElementById('play-icon').className='ti ti-player-play';document.getElementById('breath-guide').textContent='已暫停';}
+function resetTimer(){clearInterval(timerInterval);isRunning=false;remainSecs=totalSecs;breathPhase=0;breathTimer=0;document.getElementById('play-icon').className='ti ti-player-play';document.getElementById('breath-guide').textContent='準備好了嗎？按下開始';document.getElementById('timer-phase').textContent='吸氣 4秒';updateTimerDisplay();}
+function tick(){
+  if(remainSecs<=0){clearInterval(timerInterval);isRunning=false;document.getElementById('play-icon').className='ti ti-player-play';document.getElementById('breath-guide').textContent='🎉 冥想完成！感謝你給自己這份禮物';document.getElementById('timer-phase').textContent='完成';if(!ritualDone[3])toggleRitual(3);return;}
+  remainSecs--;breathTimer++;
+  const phase=breathCycle[breathPhase];
+  if(breathTimer>=phase.dur){breathTimer=0;breathPhase=(breathPhase+1)%3;}
+  const np=breathCycle[breathPhase];
+  document.getElementById('breath-guide').textContent=np.label+'（剩 '+(np.dur-breathTimer)+' 秒）';
+  document.getElementById('timer-phase').textContent=np.label;
+  updateTimerDisplay();
+}
+function skipPhase(){breathTimer=0;breathPhase=(breathPhase+1)%3;document.getElementById('timer-phase').textContent=breathCycle[breathPhase].label;}
+function updateTimerDisplay(){
+  const m=Math.floor(remainSecs/60),s=remainSecs%60;
+  document.getElementById('timer-num').textContent=m+':'+(s<10?'0':'')+s;
+  document.getElementById('timer-prog').style.strokeDashoffset=427*(1-remainSecs/totalSecs);
+}
+
+// ---- AFFIRMATIONS ----
+function renderAffNav(){document.getElementById('aff-nav').innerHTML=affirmations.map((_,i)=>`<div class="aff-dot${i===currentAff?' active':''}"></div>`).join('');}
+function showAff(){document.getElementById('aff-text').textContent=affirmations[currentAff].text;document.getElementById('aff-sub').textContent=affirmations[currentAff].sub;renderAffNav();}
+function nextAff(){currentAff=(currentAff+1)%affirmations.length;showAff();}
+function prevAff(){currentAff=(currentAff-1+affirmations.length)%affirmations.length;showAff();}
+function addAffirmation(){const input=document.getElementById('new-aff');const val=input.value.trim();if(!val)return;affirmations.push({text:'"'+val+'"',sub:'我的宣言'});input.value='';currentAff=affirmations.length-1;showAff();}
+
+// ---- JOURNAL ----
+function saveGratitude(){
+  const g1=document.getElementById('g1').value.trim(),g2=document.getElementById('g2').value.trim(),g3=document.getElementById('g3').value.trim();
+  if(!g1&&!g2&&!g3)return;
+  entries.unshift({date:new Date().toLocaleDateString('zh-TW'),items:[g1,g2,g3].filter(Boolean)});
+  document.getElementById('g1').value='';document.getElementById('g2').value='';document.getElementById('g3').value='';
+  renderEntries();
+  if(!ritualDone[0])toggleRitual(0);
+}
+function renderEntries(){
+  const el=document.getElementById('past-entries');
+  if(!entries.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="tag" style="margin-top:0.5rem;background:#FAEEDA;color:#412402">過去紀錄</div><div class="card">`+entries.map(e=>`<div class="entry-item"><div class="entry-date">${e.date}</div>${e.items.map(i=>`<b>• ${i}</b>`).join('<br>')}</div>`).join('')+`</div>`;
+}
+
+// ---- INIT ----
+render369();
+showAff();
+updateTimerDisplay();
+renderVisionBoard();
+</script>
